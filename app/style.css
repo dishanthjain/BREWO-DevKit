@@ -5,3 +5,23 @@
 @media(max-width:780px){#shell{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;box-shadow:var(--shadow);transform:translateX(-105%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobile-only{display:grid}.topbar{padding:0 15px;height:62px;gap:8px}.crumb{font-size:12px;gap:6px}.search-trigger{min-width:0}.search-trigger span:nth-child(2),.search-trigger kbd{display:none}#content{padding:20px 16px 35px}.hero-art{display:none}.hero h1{font-size:35px}.tools-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}footer{padding:14px 16px}.tool-heading h1{font-size:25px}.tool-heading p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .favorite-tool.on{color:#e0b653}.favorite-tool.on svg{fill:#e0b653;stroke:#e0b653}
+/* Legal and privacy pages share the app's native dark/light design. */
+.legal-footer{align-items:flex-start;flex-wrap:wrap;line-height:1.7}
+.legal-footer strong{color:var(--text);font-size:13px}
+#legal-nav{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 17px;align-items:center}
+.legal-link{font-size:12px;padding:3px 0;color:var(--muted)}
+.legal-link:hover{color:var(--accent)}
+.policy-content{display:grid;gap:12px;max-width:930px}
+.policy-box{padding:20px 23px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;max-width:930px}
+.policy-box h2{font-size:18px;line-height:1.3;margin:0 0 10px;color:var(--text)}
+.policy-box p{font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.7;overflow-wrap:anywhere}
+.policy-box p:last-child{margin-bottom:0}
+.policy-date{color:var(--muted);font-size:13px;margin:0 0 18px}
+.privacy-dialog-content{padding:26px}
+.privacy-dialog-content h2{font-size:24px;letter-spacing:-.7px;margin:0 0 10px}
+.privacy-dialog-content p{color:var(--muted);line-height:1.6;margin:0 0 15px}
+.privacy-detail{font-size:13px}
+.privacy-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.privacy-actions .consent-option{flex:1;justify-content:center;background:var(--panel2);color:var(--text);border:1px solid var(--accent)}
+.processing-consent{display:flex;align-items:flex-start;gap:9px;padding:0 17px 14px;font-size:13px;color:var(--muted)}
+.processing-consent input{width:17px;height:17px;margin:2px 0 0;flex-shrink:0;accent-color:var(--primary)}

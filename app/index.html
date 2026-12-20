@@ -15,15 +15,26 @@
     <nav id="main-nav" aria-label="Workspace"></nav>
     <div class="sidebar-label categories-label">TOOL COLLECTIONS</div>
     <nav id="category-nav" aria-label="Collections"></nav>
-    <div class="side-bottom"><div class="offline"><span class="offline-dot"></span> Offline & local</div><button id="theme-btn" class="nav-button" type="button"></button><div class="version">DevKit 1.0.0</div></div>
+    <div class="side-bottom"><div class="offline"><span class="offline-dot"></span> Offline & local</div><button id="privacy-settings" class="nav-button" type="button">Privacy &amp; legal</button><button id="theme-btn" class="nav-button" type="button"></button><div class="version">DevKit 1.0.1</div></div>
   </aside>
   <main>
     <header class="topbar"><button id="nav-toggle" class="icon-button mobile-only" aria-label="Menu"></button><div class="crumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="crumb-current">Overview</strong></div><button id="search-trigger" class="search-trigger"><span id="search-icon"></span><span>Find a tool...</span><kbd id="shortcut">Ctrl K</kbd></button><button id="theme-top" class="icon-button" title="Switch theme" aria-label="Switch theme"></button></header>
     <div id="content" tabindex="-1"></div>
-    <footer><span>BREWO DevKit</span><span>Local processing. Your inputs stay on this device.</span></footer>
+    <footer class="legal-footer">
+      <div><strong id="footer-business">BREWO</strong><div id="footer-address"></div><span>Local processing. Your inputs stay on this device.</span></div>
+      <nav id="legal-nav" aria-label="Legal and privacy"></nav>
+    </footer>
   </main>
 </div>
 <dialog id="search-dialog"><div class="dialog-head"><span id="dialog-icon"></span><input id="global-search" autocomplete="off" placeholder="Find any tool..." aria-label="Find any tool"><button id="dialog-close" class="icon-button" aria-label="Close search">Esc</button></div><div id="search-results"></div></dialog>
+<dialog id="privacy-dialog" aria-labelledby="privacy-title" aria-describedby="privacy-description">
+  <div class="privacy-dialog-content">
+    <h2 id="privacy-title">Local privacy preferences</h2>
+    <p id="privacy-description">DevKit uses no cookies, trackers or analytics. Choose whether this device remembers your theme, favourites and recently used tools. Optional preferences are off until you allow them. Either choice gives you every tool.</p>
+    <p class="privacy-detail">Your choice alone is saved locally. You can change it anytime in Privacy preferences.</p>
+    <div class="privacy-actions"><button class="primary consent-option" id="decline-preferences" type="button">Decline optional</button><button class="primary consent-option" id="allow-preferences" type="button">Allow optional</button></div>
+  </div>
+</dialog>
 <div id="toast" role="status" class="toast" hidden></div>
 <script type="module" src="ui.mjs"></script>
 </body>

@@ -1,4 +1,5 @@
 import {tools,categories,execute} from './tools.mjs';
+import {publisher,policyPages,policyDate,preferenceKey,optionalKeys,normalizeChoice,preferenceAllowed} from './policies.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const icons={
@@ -28,12 +29,20 @@ const cat=id=>categories.find(c=>c.id===id);
 const iconFor=t=>toolIcons[t.id]||cat(t.category).icon;
 const makeBtn=(label,cls,handler,ico)=>{const b=el('button',cls);b.type='button';if(ico)b.append(icon(ico));if(label)b.append(document.createTextNode(label));b.addEventListener('click',handler);return b};
 const setIcon=(id,name)=>$(id).replaceChildren(icon(name));
-function getStored(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-function store(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+function rawStored(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+let privacyChoice=normalizeChoice(rawStored(preferenceKey,null));
+function removeOptional(){for(const key of optionalKeys){try{localStorage.removeItem(key)}catch{}}}
+if(!preferenceAllowed(privacyChoice))removeOptional();
+function getStored(key,fallback){return preferenceAllowed(privacyChoice)?rawStored(key,fallback):fallback}
+function store(key,value){if(preferenceAllowed(privacyChoice)){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}}
+function setPrivacyChoice(choice){privacyChoice=normalizeChoice(choice);try{localStorage.setItem(preferenceKey,JSON.stringify(privacyChoice))}catch{}if(!preferenceAllowed(privacyChoice))removeOptional();else{store('devkit-theme',theme);store('devkit-favorites',[...favorites]);store('devkit-recent',recent)}if($('privacy-dialog').open)$('privacy-dialog').close();if(route==='preferences')render();toast(choice==='allow'?'Optional preferences allowed':'Optional preferences declined')}
+function clearPreferences(){removeOptional();favorites=new Set();recent=[];theme='dark';applyTheme();removeOptional();render();toast('Saved preferences cleared')}
+function showPrivacyDialog(){const d=$('privacy-dialog');if(!d.open)d.showModal()}
+
 const validIds=new Set(tools.map(t=>t.id));
 const readIds=key=>{const l=getStored(key,[]);return Array.isArray(l)?l.filter(x=>validIds.has(x)):[]};
 let favorites=new Set(readIds('devkit-favorites')),recent=readIds('devkit-recent').slice(0,12);
-let route='home',selected=null,filter='',theme=getStored('devkit-theme','dark'),toastTimer,generation=0;
+let route='home',selected=null,filter='',theme=getStored('devkit-theme','dark')==='light'?'light':'dark',toastTimer,generation=0;
 function applyTheme(){document.documentElement.classList.toggle('light',theme==='light');store('devkit-theme',theme);setIcon('theme-top',theme==='light'?'moon':'sun');$('theme-btn').replaceChildren(icon(theme==='light'?'moon':'sun'),document.createTextNode(theme==='light'?'Dark mode':'Light mode'))}
 function toggleTheme(){theme=theme==='light'?'dark':'light';applyTheme()}
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2500)}
@@ -49,7 +58,10 @@ function section(title,desc,action){const h=el('div','section-head'),inner=el('d
 function heading(name,description){const h=el('div','page-head');h.append(el('h1','',name),el('p','',description));return h}
 function searchTools(query,list=tools){const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);return list.filter(t=>words.every(w=>(t.name+' '+t.description+' '+cat(t.category).name).toLowerCase().includes(w)))}
 function render(){
- renderNav();const c=$('content');c.replaceChildren();if(route==='home'){
+ renderNav();const c=$('content');c.replaceChildren();
+ if(Object.hasOwn(policyPages,route)){renderPolicy(route,c);return}
+ if(route==='preferences'){renderPreferences(c);return}
+ if(route==='home'){
  $('crumb-current').textContent='Overview';
  const hero=el('div','hero'),copy=el('div'),badge=el('div','hero-note');badge.append(icon('shield'),document.createTextNode('LOCAL DEVELOPMENT WORKSPACE'));const h=el('h1');h.append(document.createTextNode('Build better. '),el('span','','Work faster.'));copy.append(badge,h,el('p','','Your everyday developer tools, in one offline desktop app. Format, convert, inspect and generate without leaving your workspace.'));
  const art=el('div','hero-art');art.setAttribute('aria-hidden','true');art.append(el('div','glyph','{ / }'));hero.append(copy,art);c.append(hero);
@@ -64,6 +76,32 @@ function render(){
  $('crumb-current').textContent=name;
  c.append(heading(name,list.length+' '+(list.length===1?'tool':'tools')+' in this collection.'));
  const bar=el('div','filterbar'),input=el('input','filter-input');input.type='search';input.placeholder='Filter tools';input.setAttribute('aria-label','Filter tools');input.value=filter;const holder=el('div');const update=()=>{filter=input.value;holder.replaceChildren(grid(searchTools(filter,list)))};input.addEventListener('input',update);bar.append(input);c.append(bar,holder);update()
+}
+function publisherContact(){
+ const box=el('section','policy-box');
+ box.append(el('h2','','Business and grievance contact'),el('p','',publisher.name),el('p','',publisher.address||'Public business address: not yet verified.'),el('p','',publisher.grievanceOfficer?'Grievance officer: '+publisher.grievanceOfficer:'Named grievance officer: not yet verified.'),el('p','','Support and privacy requests: '+publisher.email));
+ if(publisher.phone)box.append(el('p','','Phone: '+publisher.phone));
+ else box.append(el('p','','Grievance phone: not yet provided.'));
+ box.append(makeBtn('Copy support email','small-button',async()=>{try{if(window.devkit)await window.devkit.copy(publisher.email);else await navigator.clipboard.writeText(publisher.email);toast('Email copied')}catch{toast('Clipboard unavailable')}},'copy'));
+ return box;
+}
+function renderPolicy(key,c){
+ const page=policyPages[key];$('crumb-current').textContent=page.title;
+ c.append(heading(page.title,page.intro),el('p','policy-date','Updated '+policyDate));
+ const article=el('article','policy-content');
+ for(const [title,body] of page.sections){const section=el('section','policy-box');section.append(el('h2','',title),el('p','',body));article.append(section)}
+ article.append(publisherContact());c.append(article);
+}
+function renderPreferences(c){
+ $('crumb-current').textContent='Privacy preferences';
+ c.append(heading('Privacy preferences','Control the optional information DevKit remembers on this device.'));
+ const panel=el('section','policy-box');
+ panel.append(el('h2','','Local storage'),el('p','',privacyChoice==='allow'?'Optional preferences are allowed.':privacyChoice==='decline'?'Optional preferences are declined.':'No preference selected. Optional storage is off.'),el('p','','DevKit uses no tracking cookies or analytics. Optional storage is limited to your theme, favourite tools and recent tool IDs.'));
+ const actions=el('div','privacy-actions');
+ actions.append(makeBtn('Change privacy choice','primary',showPrivacyDialog),makeBtn('Clear saved preferences','small-button',clearPreferences));
+ panel.append(actions);c.append(panel,publisherContact());
+ const links=el('div','privacy-actions');for(const key of Object.keys(policyPages))links.append(makeBtn(policyPages[key].title,'small-button',()=>go(key)));c.append(links);
+
 }
 function renderTool(t,c){
  $('crumb-current').textContent=t.name;
@@ -81,16 +119,27 @@ function renderTool(t,c){
  const saveBtn=makeBtn('Save','small-button',async()=>{if(!hasResult)return;try{if(window.devkit){if(await window.devkit.save(last,t.id+'.'+t.ext))toast('File saved')}else{const a=el('a');a.href=URL.createObjectURL(new Blob([last],{type:'text/plain'}));a.download=t.id+'.'+t.ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}}catch(e){toast('Unable to save file: '+e.message)}},'download');
  copyBtn.disabled=saveBtn.disabled=true;
  const reset=()=>{last='';hasResult=false;copyBtn.disabled=saveBtn.disabled=true;output.className='output empty';output.textContent='Run the tool to see your result here.';status.className='status';status.textContent='Ready'};
- const run=async()=>{if(busy)return;busy=true;runBtn.disabled=true;runBtn.textContent='Running…';status.className='status';status.textContent='Processing…';const start=performance.now();try{const vals=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value]));const result=await execute(t.id,vals);if(current!==generation)return;last=result;hasResult=true;output.textContent=result||'(empty result)';output.className='output';status.className='status ok';status.textContent='Completed · '+Math.round(performance.now()-start)+' ms · '+new TextEncoder().encode(last).length.toLocaleString()+' bytes';copyBtn.disabled=saveBtn.disabled=false}catch(e){if(current!==generation)return;last='';hasResult=false;output.className='output error';output.textContent=e.message||'The input could not be processed.';status.className='status error';status.textContent='Check your input';copyBtn.disabled=saveBtn.disabled=true}finally{busy=false;runBtn.disabled=false;runBtn.replaceChildren(icon('play'),document.createTextNode('Run tool'))}};
- const runBtn=makeBtn('Run tool','primary',run,'play');runBtn.id='run-tool';
+ const run=async()=>{if(busy||!consent.checked)return;busy=true;consent.disabled=true;runBtn.disabled=true;runBtn.textContent='Running…';status.className='status';status.textContent='Processing…';const start=performance.now();try{const vals=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value]));const result=await execute(t.id,vals);if(current!==generation)return;last=result;hasResult=true;output.textContent=result||'(empty result)';output.className='output';status.className='status ok';status.textContent='Completed · '+Math.round(performance.now()-start)+' ms · '+new TextEncoder().encode(last).length.toLocaleString()+' bytes';copyBtn.disabled=saveBtn.disabled=false}catch(e){if(current!==generation)return;last='';hasResult=false;output.className='output error';output.textContent=e.message||'The input could not be processed.';status.className='status error';status.textContent='Check your input';copyBtn.disabled=saveBtn.disabled=true}finally{busy=false;consent.disabled=false;runBtn.disabled=!consent.checked;runBtn.replaceChildren(icon('play'),document.createTextNode('Run tool'))}};
+ const consent=el('input');consent.type='checkbox';consent.id='local-processing-consent';consent.required=true;
+ const consentLabel=el('label','processing-consent');consentLabel.append(consent,el('span','','I agree to process these inputs locally on this device.'));
+ const runBtn=makeBtn('Run tool','primary',run,'play');runBtn.id='run-tool';runBtn.disabled=true;
+ consent.addEventListener('change',()=>{runBtn.disabled=busy||!consent.checked;if(!consent.checked&&!busy)reset()});
  inputActions.append(makeBtn('Example','small-button',()=>{if(busy)return;for(const f of t.fields)inputs[f.id].value=f.value;reset()}),makeBtn('Clear','small-button',()=>{if(busy)return;for(const f of t.fields){inputs[f.id].value=f.type==='select'?f.value:''}reset()}));
- outActions.append(copyBtn,saveBtn);runBar.append(runBtn,el('span','run-note','Ctrl / ⌘ + Enter'));inputPane.append(inputHead,fields,runBar);outPane.append(outHead,output,status);bench.append(inputPane,outPane);c.append(bench);if(t.note)c.append(el('div','note',t.note));
- for(const i of Object.values(inputs))i.addEventListener('input',()=>{if(!busy)reset()});run();
+ outActions.append(copyBtn,saveBtn);runBar.append(runBtn,el('span','run-note','Ctrl / ⌘ + Enter'));inputPane.append(inputHead,fields,consentLabel,runBar);outPane.append(outHead,output,status);bench.append(inputPane,outPane);c.append(bench);if(t.note)c.append(el('div','note',t.note));
+ for(const i of Object.values(inputs))i.addEventListener('input',()=>{if(!busy)reset()});
 }
-function openSearch(){const dialog=$('search-dialog');if(!dialog.open)dialog.showModal();$('global-search').value='';renderSearch();$('global-search').focus()}
+function openSearch(){if($('privacy-dialog').open)return;const dialog=$('search-dialog');if(!dialog.open)dialog.showModal();$('global-search').value='';renderSearch();$('global-search').focus()}
 function renderSearch(){const query=$('global-search').value;const holder=$('search-results');holder.replaceChildren();const results=searchTools(query);if(!results.length)holder.append(el('div','empty-state','No matching tools.'));for(const t of results){const b=makeBtn('','search-result',()=>go('tool',t.id));const detail=el('div');detail.append(el('strong','',t.name),el('small','',cat(t.category).name));b.append(cardIcon(iconFor(t)),detail);holder.append(b)}}
 $('theme-btn').addEventListener('click',toggleTheme);$('theme-top').addEventListener('click',toggleTheme);$('search-trigger').addEventListener('click',openSearch);$('dialog-close').addEventListener('click',()=>$('search-dialog').close());$('global-search').addEventListener('input',renderSearch);
 $('global-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('search-results').querySelector('button')?.click()}else if(e.key==='ArrowDown'){$('search-results').querySelector('button')?.focus()}});
 $('nav-toggle').append(icon('menu'));$('nav-toggle').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&route==='tool'&&!$('search-dialog').open){e.preventDefault();$('run-tool')?.click()}});
-setIcon('search-icon','search');setIcon('dialog-icon','search');if(window.devkit?.platform==='darwin')$('shortcut').textContent='⌘ K';applyTheme();render();
+for(const [key,label] of [['privacy','Privacy Policy'],['terms','Terms & Conditions'],['refunds','Refund & Cancellation'],['preferences','Privacy preferences']]){
+ const b=makeBtn(label,'text-button legal-link',()=>go(key));b.dataset.legal=key;$('legal-nav').append(b);
+}
+$('footer-business').textContent=publisher.name;$('footer-address').textContent=publisher.address||'Business address not yet verified';
+$('privacy-settings').prepend(icon('shield'));$('privacy-settings').addEventListener('click',()=>go('preferences'));
+$('allow-preferences').addEventListener('click',()=>setPrivacyChoice('allow'));
+$('decline-preferences').addEventListener('click',()=>setPrivacyChoice('decline'));
+$('privacy-dialog').addEventListener('cancel',e=>{if(privacyChoice===null){e.preventDefault();setPrivacyChoice('decline')}});
+setIcon('search-icon','search');setIcon('dialog-icon','search');if(window.devkit?.platform==='darwin')$('shortcut').textContent='⌘ K';applyTheme();render();if(privacyChoice===null)showPrivacyDialog();

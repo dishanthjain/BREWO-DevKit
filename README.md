@@ -8,11 +8,7 @@
 
 **43 developer tools. One desktop application. Zero cloud dependencies for tool execution.**
 
-![Version](https://img.shields.io/badge/version-1.0.0-4268f5?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-20242c?style=flat-square)
-![Electron](https://img.shields.io/badge/Electron-45.8.2-4268f5?style=flat-square)
-![Tools](https://img.shields.io/badge/tools-43-4268f5?style=flat-square)
-![Tests](https://img.shields.io/badge/engine%20tests-61-2e9d69?style=flat-square)
+**v1.0.1 · Windows / macOS / Linux · Electron 45.8.2 · 64 automated tests**
 
 An offline-first development workspace built by **BREWO**, designed for everyday tasks that deserve a fast, focused, private interface.
 
@@ -35,7 +31,7 @@ BREWO DevKit brings these operations into one downloadable desktop application. 
 - **43 real utilities** across seven collections, with sample inputs and validation.
 - **Offline execution** using native JavaScript and Web Crypto.
 - **Search and navigation** with a Ctrl/⌘ + K quick tool finder.
-- **Favorites and recently used tools** stored locally by tool ID.
+- **Favorites and recently used tools** available in-session; saved locally by tool ID only if you opt in.
 - **Dark and light appearance**.
 - **Copy and export** output via the native desktop clipboard and save dialog.
 - **Structured input and output panels**, clear error messages and processing statistics.
@@ -45,6 +41,14 @@ BREWO DevKit brings these operations into one downloadable desktop application. 
 ## Screenshots
 
 These are actual screenshots of DevKit's running desktop renderer, captured with example inputs in a temporary user profile. They are not design mockups.
+
+### Local privacy preference
+
+![First-launch dialog with equally available choices to decline or allow optional preference storage](docs/images/privacy-consent.png)
+
+### Privacy and legal pages
+
+![In-app Privacy Policy with disclosure of local processing and optional storage](docs/images/privacy-policy.png)
 
 ### Browse the full collection
 
@@ -82,7 +86,7 @@ Choose the installer for your operating system and processor architecture from [
 
 On macOS, choose Apple menu → About This Mac to see whether your computer has an Apple chip or Intel processor.
 
-> **Development release:** v1.0.0 packages are not vendor code-signed or notarized. Windows SmartScreen and macOS Gatekeeper may warn or block execution. Download only from a trusted source, verify the checksums, and obtain a signed/notarized release for seamless public distribution. Do not disable system security protections. Windows and macOS installer execution has not yet been verified on physical/native machines.
+> **Development preview:** v1.0.0 and v1.0.1 packages are not vendor code-signed or notarized. Windows SmartScreen and macOS Gatekeeper may warn or block execution. Download only from a trusted source, verify the checksums, and obtain a signed/notarized release for seamless public distribution. Do not disable system security protections. Windows and macOS installer execution has not yet been verified on physical/native machines.
 
 ### Verify a checksum
 
@@ -393,7 +397,11 @@ The tests include malformed inputs, Unicode encoding round-trips, known digest v
 - Utility processing is local. The app has no server component and does not transmit tool inputs through an API.
 - Electron's renderer session blocks HTTP, HTTPS, WS and WSS requests. New windows and external navigation are denied.
 - Context isolation, renderer sandboxing and web security are enabled.
-- The app persists only theme, favorite tool IDs and recently used tool IDs. It does not intentionally retain tool input or output history.
+- No tracking cookies, analytics, in-app advertising, third-party embedded content or remote fonts are used. The renderer blocks external network connections.
+- First-launch local preference consent is off by default. Optional theme, favorite tool IDs and recently used tool IDs are saved only after explicit opt-in. Declining deletes optional saved data; changing the choice or clearing local preferences is always available in the in-app Privacy preferences page. Only the essential consent choice is retained by default.
+- Every tool requires an unchecked local-processing consent checkbox to be selected before execution, including sample input. Tool input and output are not intentionally persisted.
+- The Privacy Policy, Terms & Conditions, Refund & Cancellation policy and Privacy preferences are available from the app footer. The current app is free and has no checkout or payment integration. The support email is `brewo.hello@gmail.com`.
+- BREWO's verified legal business name/address, named grievance officer and phone number remain unconfirmed; these are explicitly flagged in the app instead of fabricated. See [compliance review](docs/COMPLIANCE.md) for remaining release risks. Policies are a preliminary implementation, not a certification of legal compliance.
 - Clipboard copy and file save are explicit user actions. Clipboard managers and exported files are outside the application's control.
 - Input and output sizes are limited, and regex evaluation is performed in a time-bound worker.
 - The cURL builder only constructs a command; DevKit does not execute it.
@@ -430,7 +438,7 @@ Changes should preserve offline execution, local input privacy and the narrow de
 
 ## Ownership and licensing
 
-BREWO DevKit was prepared for BREWO. The source is publicly visible on GitHub and is marked `UNLICENSED`; public visibility does not imply an open-source license. Electron and other dependencies retain their respective licenses. Do not redistribute the source without the owner's permission.
+BREWO DevKit was prepared for BREWO. The source is publicly visible on GitHub and is marked `UNLICENSED`; public visibility does not imply an open-source license. The terms permit lawful installation and use. Electron and other dependencies retain their respective licenses. Do not redistribute the source without the owner's permission.
 
 **BREWO** · [brewo.in](https://brewo.in) · [brewo.hello@gmail.com](mailto:brewo.hello@gmail.com)
 

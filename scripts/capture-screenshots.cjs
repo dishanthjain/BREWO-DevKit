@@ -23,19 +23,24 @@ app.on('browser-window-created',(_event,win)=>{
       const wc=win.webContents;
       const action=js=>wc.executeJavaScript(js,true);
       async function capture(file){await delay(250);const pic=await wc.capturePage();fs.writeFileSync(path.join(output,file),pic.toPNG());console.log(file,pic.getSize());}
+      await capture('privacy-consent.png');
+      await action("document.querySelector('#decline-preferences').click()");
       await capture('overview.png');
       await action("document.querySelector('#main-nav button:nth-child(2)').click()");
       await capture('all-tools.png');
       await action("[...document.querySelectorAll('.tool-card')].find(c=>c.textContent.includes('JSON Formatter')).click()");
+      await action("document.querySelector('#local-processing-consent').click();document.querySelector('#run-tool').click()");
       await delay(300);
       await capture('json-formatter.png');
       await action("document.querySelector('#search-trigger').click();document.querySelector('#global-search').value='regex';document.querySelector('#global-search').dispatchEvent(new Event('input'))");
       await capture('quick-search.png');
-      await action("document.querySelector('.search-result').click()");
+      await action("document.querySelector('.search-result').click();document.querySelector('#local-processing-consent').click();document.querySelector('#run-tool').click()");
       await delay(500);
       await capture('regex-tester.png');
       await action("document.querySelector('#theme-top').click();document.querySelector('#main-nav button:first-child').click()");
       await capture('light-mode.png');
+      await action("document.querySelector('[data-legal=privacy]').click()");
+      await capture('privacy-policy.png');
       exit(0);
     }catch(error){console.error(error);exit(1)}
   })

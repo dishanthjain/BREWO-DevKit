@@ -74,19 +74,23 @@ These are actual screenshots of DevKit's running desktop renderer, captured with
 
 ## Download and install
 
-Choose the installer for your operating system and processor architecture from [GitHub Releases](https://github.com/dishanthjain/BREWO-DevKit/releases) **when a release has assets attached**. If none are attached yet, build with the commands below or use GitHub Actions to generate installers.
+**Public preview: v1.0.1. macOS installation is currently blocked — do not download or install its Mac DMG/ZIP files.**
 
-| Operating system | Architecture | Artifact | Installation |
-| --- | --- | --- | --- |
-| Windows | x64 | Setup executable (.exe) | Run the installer; launch DevKit from Start. |
-| macOS, Apple silicon | arm64 | ZIP containing .app / DMG | Extract or mount, then move DevKit to Applications. |
-| macOS, Intel | x64 | ZIP containing .app / DMG | Extract or mount, then move DevKit to Applications. |
-| Linux | x86_64 | AppImage | Grant execute permission and launch. |
-| Debian / Ubuntu | amd64 | Debian package (.deb) | Open the package installer or use the distribution package manager. |
+Use the [official v1.0.1 release](https://github.com/dishanthjain/BREWO-DevKit/releases/tag/v1.0.1) for the supported Windows and Linux development previews.
 
-On macOS, choose Apple menu → About This Mac to see whether your computer has an Apple chip or Intel processor.
+| Operating system | Architecture | Status and installation |
+| --- | --- | --- |
+| Windows | x64 | Setup EXE installed and passed packaged UI checks on a Windows Actions runner. Unsigned; SmartScreen may warn. |
+| Debian / Ubuntu | amd64 | DEB installed and passed packaged UI checks on Ubuntu 22.04. Recommended for compatible Linux systems. |
+| Linux | x86_64 | AppImage passed packaged UI checks on Ubuntu 22.04 with the required FUSE 2 runtime installed. Other distributions may differ. |
+| macOS, Apple silicon | arm64 | **Unavailable for normal public installation.** v1.0.1 has an incomplete application resource seal. |
+| macOS, Intel | x64 | **Unavailable for normal public installation.** v1.0.1 has no usable signature. |
 
-> **Development preview:** v1.0.0 and v1.0.1 packages are not vendor code-signed or notarized. Windows SmartScreen and macOS Gatekeeper may warn or block execution. Download only from a trusted source, verify the checksums, and obtain a signed/notarized release for seamless public distribution. Do not disable system security protections. Windows and macOS installer execution has not yet been verified on physical/native machines.
+The [exact installer verification workflow](https://github.com/dishanthjain/BREWO-DevKit/actions/workflows/verify-release-installers.yml) checks downloaded release bytes, installed startup, UI and key functions. Tests are performed on hosted runners, not every possible user device. No production security certification or SmartScreen/browser-quarantine simulation is represented.
+
+Linux AppImage needs the FUSE 2 runtime. On Ubuntu 22.04 its package is `libfuse2`; on Ubuntu 24.04 it is `libfuse2t64`. Install the appropriate distribution-provided dependency if necessary, or choose the DEB. Follow your distribution's official package instructions.
+
+> **Mac distribution notice:** The v1.0.2 development candidate corrects the bundle resource seal but is still not Developer ID signed or Apple-notarized. Do not distribute it as a working public installer. Developers may review and run the source locally using the Development setup below. The [macOS signing guide](docs/MACOS-SIGNING.md) describes the required permanent fix. Do not disable system security protections.
 
 ### Verify a checksum
 

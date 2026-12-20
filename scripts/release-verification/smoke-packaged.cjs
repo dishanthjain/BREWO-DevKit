@@ -57,7 +57,21 @@ async function run(){
         ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}));
       });
     }
-    await evaluate(`(async()=>{const timeout=Date.now()+10000;while(Date.now()<timeout){if(document.querySelector('#privacy-dialog')?.open&&document.querySelectorAll('.tool-card').length>=8)return true;await new Promise(r=>setTimeout(r,200))}throw Error('Desktop UI did not become ready')})()`);
+    // The initial file:// navigation can replace Chromium's execution context.
+    // Retry only the read-only readiness probe, never the actual UI assertions.
+    const readyDeadline=Date.now()+15000;
+    let ready=false;
+    while(Date.now()<readyDeadline){
+      try{
+        ready=await evaluate("Boolean(document.readyState === 'complete' && document.querySelector('#privacy-dialog')?.open && document.querySelectorAll('.tool-card').length >= 8)");
+        if(ready)break;
+      }catch(e){
+        if(!/Execution context was destroyed|Cannot find context/.test(e.message))throw e;
+      }
+      await wait(250);
+    }
+    if(!ready)throw Error('Desktop UI did not become ready');
+    await wait(300);
     const result=await evaluate(`(async()=>{
       const check=(x,m)=>{if(!x)throw Error(m)};
       const pause=()=>new Promise(r=>setTimeout(r,250));

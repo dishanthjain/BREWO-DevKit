@@ -358,10 +358,10 @@ Build output appears under `release/` and is intentionally not committed to ordi
 
 ### Continuous integration and releases
 
-The GitHub Actions workflow provides an OS matrix for Windows x64, macOS arm64, macOS x64 and Linux x64. Each build installs locked dependencies, runs unit tests, builds the target and uploads the installer artifacts. On a version tag, the final job collects the artifacts, calculates SHA-256 checksums and publishes a **draft** GitHub release for review. The owner can inspect the builds before publishing.
+The GitHub Actions workflow provides an OS matrix for Windows x64, macOS arm64, macOS x64 and Linux x64. Each build installs locked dependencies, runs unit tests, builds the target and uploads the installer artifacts. On a version tag or an explicit manually entered release tag, the final job collects the artifacts, calculates SHA-256 checksums and publishes a **draft** GitHub release for review. The owner can inspect the builds before publishing.
 
-- Manual build: Actions → Build desktop installers → Run workflow.
-- Draft release: create a version tag such as `v1.0.0` for the intended commit.
+- Manual build: Actions → Build desktop installers → Run workflow; leave the optional release tag blank.
+- Draft release: run the same workflow with the optional `release_tag` set to a new version such as `v1.0.0`, or push a version tag for the intended commit. If a release already exists for the tag, choose another version or attach the rebuilt CI artifacts manually.
 - Publish publicly only after determining repository visibility, native installation compatibility and signing requirements.
 
 ### Windows cross-build fallback

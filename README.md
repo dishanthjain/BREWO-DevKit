@@ -430,7 +430,7 @@ Changes should preserve offline execution, local input privacy and the narrow de
 
 ## Ownership and licensing
 
-BREWO DevKit was prepared for BREWO. The source is private and is marked `UNLICENSED`; no open-source license is implied. Electron and other dependencies retain their respective licenses. Do not redistribute the source without the owner's permission.
+BREWO DevKit was prepared for BREWO. The source is publicly visible on GitHub and is marked `UNLICENSED`; public visibility does not imply an open-source license. Electron and other dependencies retain their respective licenses. Do not redistribute the source without the owner's permission.
 
 **BREWO** · [brewo.in](https://brewo.in) · [brewo.hello@gmail.com](mailto:brewo.hello@gmail.com)
 

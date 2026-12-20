@@ -10,6 +10,10 @@ on:
         default: ''
   push:
     tags: ['v*']
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/build-desktop.yml
 
 permissions:
   contents: read
@@ -56,12 +60,13 @@ jobs:
           if-no-files-found: error
 
   draft-release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' && github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -70,10 +75,38 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: release-assets
         run: sha256sum -- * > SHA256SUMS.txt
-      - name: Create draft release with installers
+      - name: Create release with installers
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" release-assets/* --draft --target "$GITHUB_SHA" --title "BREWO DevKit $RELEASE_TAG" --notes "Unsigned development builds. Review native compatibility, signatures and checksum file before publishing."
+          if [ "$RELEASE_TAG" = main ]; then
+            RELEASE_TAG="v$(node -p "require('./package.json').version")"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          # The owner requested public downloads for the free v1.0.1 preview.
+          # Future versions and manually requested builds remain drafts for review.
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$RELEASE_TAG" = v1.0.1 ]; then
+            cat > /tmp/devkit-release-notes.md <<'NOTES'
+          ## Free development preview — privacy and legal update
+          
+          43 offline developer tools, now with in-app Privacy Policy, Terms & Conditions, Refund & Cancellation Policy, optional local preferences and consent before each tool runs. No account, payments or analytics.
+          
+          ### Choose your download
+          - Windows Intel/AMD 64-bit: **Windows-x64-Setup.exe**
+          - Apple Silicon macOS: **mac-arm64.dmg** (or ZIP)
+          - Intel macOS: **mac-x64.dmg** (or ZIP)
+          - Linux Intel/AMD 64-bit: **AppImage** or **amd64.deb** for Debian/Ubuntu
+          
+          Verify files using SHA256SUMS.txt. All CI build matrix jobs must pass before publication. This is an unsigned, non-notarized preview, not a production-ready release. Windows SmartScreen or macOS Gatekeeper may warn or block installation. Do not disable system security protections. Native Windows/macOS installation has not been verified. Windows ARM64 and Linux ARM64 are not included.
+          
+          Publisher name: BREWO (brand); support/privacy email: brewo.hello@gmail.com. Verified legal entity/address, named grievance officer and phone are outstanding. See the repository's docs/COMPLIANCE.md for legal-risk flags. This preview is free, and future paid releases require revised purchase and refund terms.
+          NOTES
+            gh release create "$RELEASE_TAG" release-assets/* --prerelease --target "$GITHUB_SHA" --title "BREWO DevKit $RELEASE_TAG — Free Preview" --notes-file /tmp/devkit-release-notes.md
+          else
+            gh release create "$RELEASE_TAG" release-assets/* --draft --target "$GITHUB_SHA" --title "BREWO DevKit $RELEASE_TAG" --notes "Unsigned development builds. Review native compatibility, signatures and checksum file before publishing."
+          fi

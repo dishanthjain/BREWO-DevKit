@@ -8,7 +8,7 @@
 
 **43 developer tools. One desktop application. Zero cloud dependencies for tool execution.**
 
-**v1.0.1 · Windows / macOS / Linux · Electron 45.8.2 · 64 automated tests**
+**v1.0.2 development candidate · Windows / macOS / Linux · Electron 45.8.2 · 64 automated tests**
 
 An offline-first development workspace built by **BREWO**, designed for everyday tasks that deserve a fast, focused, private interface.
 
@@ -414,7 +414,7 @@ See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
 
 ## macOS Gatekeeper and Apple notarization
 
-The public v1.0.1 macOS installers are unsigned development previews. If macOS reports that BREWO DevKit cannot be verified, consult [the macOS signing and testing guide](docs/MACOS-SIGNING.md). Do not disable system-wide security protections. A separate manual signing workflow is prepared for Apple Silicon and Intel, with required Developer ID signing, notarization, ticket validation and checksums. It needs an active paid Apple Developer membership, protected signing credentials, and native compatibility testing before signed files can be published. Existing downloads have not been replaced.
+The public v1.0.1 macOS installers are unsigned development previews. The v1.0.2 draft candidate requests ad-hoc app signing and requires macOS runner checks of the DMG, ZIP, and application startup. It is not Apple-notarized; a real downloaded-app installation must still be tested before publication. If macOS reports that BREWO DevKit cannot be verified, consult [the macOS signing and testing guide](docs/MACOS-SIGNING.md). Do not disable system-wide security protections. A separate manual signing workflow is prepared for Apple Silicon and Intel, with required Developer ID signing, notarization, ticket validation and checksums. It needs an active paid Apple Developer membership, protected signing credentials, and native compatibility testing before signed files can be published. Existing downloads have not been replaced.
 
 ## Troubleshooting
 

@@ -6,7 +6,7 @@ export const publisher = Object.freeze({
   email: 'brewo.hello@gmail.com',
   phone: null
 });
-export const releaseVersion = '1.0.1';
+export const releaseVersion = '1.0.2';
 export const policyDate = '20 December 2026';
 export const preferenceKey = 'devkit-privacy-choice';
 export const optionalKeys = Object.freeze(['devkit-theme','devkit-favorites','devkit-recent']);
@@ -33,7 +33,7 @@ export const policyPages = Object.freeze({
       ['Permission to use', 'BREWO permits you to download, install and use this version of DevKit for lawful personal and professional development tasks. Public source visibility does not grant permission to redistribute, sell, relicense, or reproduce the source or brand assets beyond rights independently granted by law or the rights holder. Third-party software remains subject to its own licences.'],
       ['Responsible use', 'Process only data that you have permission to use. Do not use DevKit to infringe rights, violate privacy, obtain unauthorized access, or commit unlawful acts. You are responsible for your input, chosen exports, and how you use results.'],
       ['No paid features in this build', 'This version is free to use and does not contain a checkout, payment system, subscription, advertisements or paid in-app features. If a later product introduces charges, its price and relevant terms must be disclosed before purchase.'],
-      ['Development preview', 'Features are provided for development assistance. Validate outputs independently before relying on them in production; tools may contain errors. This preview is not a substitute for security, legal or other professional advice. Unsigned installers may not satisfy operating-system security checks.'],
+      ['Development preview', 'Features are provided for development assistance. Validate outputs independently before relying on them in production; tools may contain errors. This preview is not a substitute for security, legal or other professional advice. Development installers that lack vendor signing or notarization may not satisfy operating-system security checks.'],
       ['Consumer rights', 'Nothing in these terms limits mandatory consumer remedies, privacy rights or other rights that cannot legally be excluded. Indian law applies to the extent applicable, without removing any mandatory rights or lawful forum protections.'],
       ['Support and changes', 'Use the contact details below to report a problem or query. Updated terms will be included in subsequent software releases; material changes should be disclosed before any new purchase or optional data collection.']
     ]

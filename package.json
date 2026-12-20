@@ -1,6 +1,6 @@
 {
   "name": "brewo-devkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A private, offline desktop developer toolkit.",
   "main": "main.cjs",
   "author": "BREWO",
@@ -55,8 +55,8 @@
       ],
       "category": "public.app-category.developer-tools",
       "icon": "build/icon.png",
-      "identity": null,
-      "hardenedRuntime": true
+      "identity": "-",
+      "hardenedRuntime": false
     },
     "nsis": {
       "oneClick": false,

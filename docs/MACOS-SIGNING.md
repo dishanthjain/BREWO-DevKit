@@ -4,6 +4,10 @@
 
 The v1.0.0 and v1.0.1 Mac files are unsigned development previews and have not been notarized. Apple's Gatekeeper can block the app because it cannot verify its developer identity or notarization status. The alert alone does not establish that malware was detected, nor does passing application tests establish that a binary is secure. This is expected for these releases. Do not disable Gatekeeper.
 
+## v1.0.2 candidate
+
+The v1.0.1 Apple Silicon build explicitly skipped code signing. A matching release checksum establishes that the downloaded bytes were not corrupted, but does not establish valid app signing. The v1.0.2 candidate explicitly requests an ad-hoc signature and uses non-hardened runtime for this development-only packaging configuration. CI must verify the bundle signature, mount and verify the DMG, extract and verify the ZIP, run the native renderer smoke test, and check whether the packaged executable remains running. These checks do not simulate the quarantine or Gatekeeper assessment of a new browser download. Ad-hoc signing is not Developer ID signing or Apple notarization; a separate signed/notarized workflow remains available once authorized credentials exist. Do not replace public downloads until the draft is reviewed and native first-launch behavior is tested.
+
 ## Personal development testing
 
 Use the correct architecture from the [official v1.0.1 release](https://github.com/dishanthjain/BREWO-DevKit/releases/tag/v1.0.1). Check Apple menu → About This Mac: an Apple M-series chip uses arm64; an Intel processor uses x64. Download SHA256SUMS.txt from the same release and compare the SHA-256 of the chosen DMG:

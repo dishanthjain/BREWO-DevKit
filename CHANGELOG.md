@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — macOS packaging correction (draft)
+
+- Use an explicit ad-hoc signature for macOS development bundles instead of skipping signing; disable hardened runtime only in this ad-hoc preview configuration.
+- Require macOS CI verification of the application, mounted DMG and extracted ZIP, plus native renderer and packaged executable startup checks.
+- Keep Developer ID signing and notarization separate. This draft remains non-notarized and does not promise Gatekeeper acceptance on customer Macs.
+
 ## 1.0.1 — Privacy and legal preview
 
 - Added Privacy Policy, Terms & Conditions, Refund & Cancellation Policy and privacy settings to the shared desktop UI.

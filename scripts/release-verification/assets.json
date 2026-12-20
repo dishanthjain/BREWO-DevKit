@@ -1,0 +1,92 @@
+{
+  "v1.0.2": {
+    "windows-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.2-Windows-x64-Setup.exe",
+        "id": 911651970,
+        "sha256": "33819eea4d1c221ca7d3527a19960264b77b8338b543d076839b9cba7bfc4a2d"
+      }
+    ],
+    "linux-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.2-linux-amd64.deb",
+        "id": 911651958,
+        "sha256": "e3166494a819479b0a44d5c794c92b6957dd878f59c67a5a8921cd75cd29dd3d"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.2-linux-x86_64.AppImage",
+        "id": 911651964,
+        "sha256": "315e7bb9e6d2df1b2363e1660418e3a8ee8643eecf09cd4afe6d075cc9dd048b"
+      }
+    ],
+    "mac-arm64": [
+      {
+        "name": "BREWO-DevKit-1.0.2-mac-arm64.dmg",
+        "id": 911651971,
+        "sha256": "448a75c498e0bb50f3b9d1947ccc78db9fcd68a04387fd0a101eaf14451ecbf3"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.2-mac-arm64.zip",
+        "id": 911651961,
+        "sha256": "17dec2558b424cd4b6aa48212f20504904ee5f85a1683d57df8768afad86c9a0"
+      }
+    ],
+    "mac-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.2-mac-x64.dmg",
+        "id": 911652530,
+        "sha256": "1516a13703d560dd92c74b8f0171cc43b0f450e276bc2ebb48866dda77d9f0fc"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.2-mac-x64.zip",
+        "id": 911652554,
+        "sha256": "690dddc8c083c8f8273aea3dff0315550609276384f056385638200c49747438"
+      }
+    ]
+  },
+  "v1.0.1": {
+    "windows-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.1-Windows-x64-Setup.exe",
+        "id": 909387945,
+        "sha256": "9eb56f00ca642338d9b90c166fa694505091ba9a50ff380186573f2f525687a4"
+      }
+    ],
+    "linux-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.1-linux-amd64.deb",
+        "id": 909387947,
+        "sha256": "17bb79d6185818907a9481a03baf4b297c0434698ec6251bbcb4ecdff40c1197"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.1-linux-x86_64.AppImage",
+        "id": 909387935,
+        "sha256": "84d0abdf05ac27c9a2a627e02561611f5b592c4b02187a16ce89e7c44e177f1c"
+      }
+    ],
+    "mac-arm64": [
+      {
+        "name": "BREWO-DevKit-1.0.1-mac-arm64.dmg",
+        "id": 909387934,
+        "sha256": "3dac35dae3feb64dbdda7ee0fea0ea8905609f11d6759c66802c63478e8986bd"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.1-mac-arm64.zip",
+        "id": 909387941,
+        "sha256": "d50156aadf449e3f425b92ae275f9cb3bcd7f8ee3c71c93f27f56f825d85267a"
+      }
+    ],
+    "mac-x64": [
+      {
+        "name": "BREWO-DevKit-1.0.1-mac-x64.dmg",
+        "id": 909388138,
+        "sha256": "5f4c888133eee61ef58105984668247a3e3629415947d0ef1f0b1c92659adb4d"
+      },
+      {
+        "name": "BREWO-DevKit-1.0.1-mac-x64.zip",
+        "id": 909388154,
+        "sha256": "9a39a3bf635a6e6fddb4171b8912682a0b231af63a303deff0ace08c75b38bb7"
+      }
+    ]
+  }
+}

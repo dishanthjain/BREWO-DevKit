@@ -412,6 +412,10 @@ The tests include malformed inputs, Unicode encoding round-trips, known digest v
 
 See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
 
+## macOS Gatekeeper and Apple notarization
+
+The public v1.0.1 macOS installers are unsigned development previews. If macOS reports that BREWO DevKit cannot be verified, consult [the macOS signing and testing guide](docs/MACOS-SIGNING.md). Do not disable system-wide security protections. A separate manual signing workflow is prepared for Apple Silicon and Intel, with required Developer ID signing, notarization, ticket validation and checksums. It needs an active paid Apple Developer membership, protected signing credentials, and native compatibility testing before signed files can be published. Existing downloads have not been replaced.
+
 ## Troubleshooting
 
 | Issue | What to check |

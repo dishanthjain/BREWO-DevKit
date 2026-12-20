@@ -1,0 +1,116 @@
+name: Build notarized macOS installers
+
+# A protected, manual workflow. No signing credentials are exposed to PRs or
+# ordinary preview builds. The resulting verified artifacts require review
+# before publication; this workflow never modifies a public release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign-macos:
+    if: github.ref == 'refs/heads/main'
+    environment: macos-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Check required signing credentials
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_B64 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing signing configuration: $name. See docs/MACOS-SIGNING.md."
+              exit 1
+            fi
+          done
+      - name: Sign, notarize, staple and verify app and DMG
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp "$RUNNER_TEMP/notary-key.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$APPLE_API_KEY_B64" | /usr/bin/base64 -D > "$key"
+          export APPLE_API_KEY="$key"
+          unset APPLE_API_KEY_B64
+          npm exec -- electron-builder --config build/macos-signed.cjs --mac dmg zip "--$TARGET_ARCH" --publish never
+          app="$(find release-macos-signed -maxdepth 2 -type d -name 'BREWO DevKit.app' -print -quit)"
+          test -n "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          info="$(codesign -dv --verbose=4 "$app" 2>&1)"
+          grep -q '^Authority=Developer ID Application:' <<< "$info"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=4 "$app"
+
+          dmg_count=0
+          for dmg in release-macos-signed/*.dmg; do
+            test -f "$dmg"
+            dmg_count=$((dmg_count+1))
+            codesign --verify --strict --verbose=2 "$dmg"
+            info="$(codesign -dv --verbose=4 "$dmg" 2>&1)"
+            grep -q '^Authority=Developer ID Application:' <<< "$info"
+            result="$(xcrun notarytool submit "$dmg" --key "$key" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait --output-format json)"
+            printf '%s' "$result" | node -e 'let s="";process.stdin.on("data",x=>s+=x).on("end",()=>{const r=JSON.parse(s);console.log("Notarization:",r.status,"submission:",r.id);if(r.status!=="Accepted")process.exit(1)})'
+            xcrun stapler staple "$dmg"
+            xcrun stapler validate "$dmg"
+            spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
+          done
+          test "$dmg_count" -eq 1
+
+          # Check the distributed ZIP itself contains the notarized application.
+          zip_count=0
+          for zip in release-macos-signed/*.zip; do
+            test -f "$zip"
+            zip_count=$((zip_count+1))
+            tmp="$(mktemp -d "$RUNNER_TEMP/notary-zip.XXXXXX")"
+            ditto -x -k "$zip" "$tmp"
+            extracted="$(find "$tmp" -maxdepth 2 -type d -name 'BREWO DevKit.app' -print -quit)"
+            test -n "$extracted"
+            codesign --verify --deep --strict --verbose=2 "$extracted"
+            xcrun stapler validate "$extracted"
+            spctl --assess --type execute --verbose=4 "$extracted"
+            rm -rf "$tmp"
+          done
+          test "$zip_count" -eq 1
+          cd release-macos-signed
+          shasum -a 256 -- *.dmg *.zip > "SHA256SUMS-$TARGET_ARCH.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BREWO-DevKit-notarized-mac-${{ matrix.arch }}
+          path: |
+            release-macos-signed/*.dmg
+            release-macos-signed/*.zip
+            release-macos-signed/SHA256SUMS-*.txt
+          if-no-files-found: error

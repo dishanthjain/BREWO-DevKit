@@ -2,7 +2,7 @@
 
 ## Why the public preview is blocked
 
-The v1.0.0 and v1.0.1 Mac files are unsigned development previews and have not been notarized. Apple's Gatekeeper can block the app because it cannot verify its developer identity or notarization status. The alert alone does not establish that malware was detected, nor does passing application tests establish that a binary is secure. This is expected for these releases. Do not disable Gatekeeper.
+The v1.0.0 and v1.0.1 Mac files are unsigned development previews and have not been notarized. Apple's Gatekeeper can block the app because it cannot verify its developer identity or notarization status. The alert alone does not establish that malware was detected, nor does passing application tests establish that a binary is secure. This is expected for these releases. Independent verification of the actual v1.0.1 downloads reproduced a more specific problem: the ARM64 main app has an incomplete signature/resource seal (`code has no resources but signature indicates they must be present`), and the Intel app is unsigned (`no usable signature`). Both DMG checksums were valid, both ZIP signatures failed, and both Gatekeeper assessments rejected the apps. This is a packaging defect, not a corrupted browser download. Do not install v1.0.1 on macOS or disable Gatekeeper.
 
 ## v1.0.2 candidate
 
@@ -10,7 +10,7 @@ The v1.0.1 Apple Silicon build explicitly skipped code signing. A matching relea
 
 ## Personal development testing
 
-Use the correct architecture from the [official v1.0.1 release](https://github.com/dishanthjain/BREWO-DevKit/releases/tag/v1.0.1). Check Apple menu → About This Mac: an Apple M-series chip uses arm64; an Intel processor uses x64. Download SHA256SUMS.txt from the same release and compare the SHA-256 of the chosen DMG:
+Do not install the public v1.0.1 Mac preview. To investigate a previously downloaded file, identify the correct architecture. Check Apple menu → About This Mac: an Apple M-series chip uses arm64; an Intel processor uses x64. Download SHA256SUMS.txt from the same release and compare the SHA-256 of the chosen DMG:
 
 ```sh
 shasum -a 256 ~/Downloads/BREWO-DevKit-1.0.1-mac-arm64.dmg
@@ -18,7 +18,7 @@ shasum -a 256 ~/Downloads/BREWO-DevKit-1.0.1-mac-arm64.dmg
 
 Use the x64 filename if appropriate. A matching hash only verifies the downloaded file matches the release record; it is not independent malware verification. If the checksum differs or a malware-detection or damaged-app warning appears, stop and report it.
 
-Apple provides a specific-app approval option for trusted development software. If you built or otherwise trust the software, confirmed the source and checksum, and accept the risk of an unsigned preview, attempt to open it, dismiss the warning, then choose System Settings → Privacy & Security → Open Anyway for that application (if offered). Follow Apple's confirmation. This is a personal test, not a fix for public distribution. Do not turn off Gatekeeper, strip quarantine metadata or instruct customers to bypass security.
+For development, review the source from the official repository, use Node.js 24, and run `npm ci`, `npm test`, then `npm start` from the cloned repository. This launches the local Electron desktop application, not a browser. This is a developer-only route, not a public distribution solution. Do not turn off Gatekeeper, strip quarantine metadata or instruct customers to bypass security.
 
 ## Permanent distribution fix
 

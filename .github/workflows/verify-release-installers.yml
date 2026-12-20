@@ -8,6 +8,7 @@ on:
       - 'scripts/release-verification/**'
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     name: ${{ matrix.version }} / ${{ matrix.platform }}
@@ -32,7 +33,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Fetch exact release assets and verify pinned SHA-256
+      # Draft assets require write-level repository access through the release API.
+      # Instead, fetch the original CI artifacts and match every draft-asset digest.
+      - name: Retrieve original v1.0.2 build artifacts
+        if: matrix.version == 'v1.0.2'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 50653377859
+          github-token: ${{ github.token }}
+          name: BREWO-DevKit-${{ matrix.platform == 'windows-x64' && 'win-x64' || matrix.platform }}
+          path: verified-downloads
+      - name: Fetch public release assets or verify exact candidate bytes
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release-verification/download.cjs ${{ matrix.version }} ${{ matrix.platform }}

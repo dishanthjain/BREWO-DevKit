@@ -1,0 +1,11 @@
+node_modules/
+release/
+release-*/
+build/*.exe
+*.log
+.DS_Store
+.env
+.env.*
+*.pfx
+*.p12
+*.key

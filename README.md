@@ -362,7 +362,7 @@ Build output appears under `release/` and is intentionally not committed to ordi
 
 ### Continuous integration and releases
 
-The GitHub Actions workflow provides an OS matrix for Windows x64, macOS arm64, macOS x64 and Linux x64. Each build installs locked dependencies, runs unit tests, builds the target and uploads the installer artifacts. On a version tag or an explicit manually entered release tag, the final job collects the artifacts, calculates SHA-256 checksums and publishes a **draft** GitHub release for review. The owner can inspect the builds before publishing.
+The GitHub Actions workflow provides an OS matrix for Windows x64, macOS arm64, macOS x64 and Linux x64. Each build installs locked dependencies, runs unit tests, builds the target and uploads the installer artifacts. On a version tag or an explicit manually entered release tag, the final job collects the artifacts, calculates SHA-256 checksums and publishes a **draft** GitHub release for review. The owner can inspect the builds before publishing. A main-branch change to the package version or workflow also triggers the matrix. For the owner-approved v1.0.1 free preview only, a successful main-branch run publishes a prerelease automatically after assembling all installers and checksums. Subsequent versions continue to use draft releases for review.
 
 - Manual build: Actions → Build desktop installers → Run workflow; leave the optional release tag blank.
 - Draft release: run the same workflow with the optional `release_tag` set to a new version such as `v1.0.0`, or push a version tag for the intended commit. If a release already exists for the tag, choose another version or attach the rebuilt CI artifacts manually.
@@ -373,6 +373,8 @@ The GitHub Actions workflow provides an OS matrix for Windows x64, macOS arm64, 
 The initially delivered Windows x64 setup executable was compiled from the unpacked Windows Electron app with the included `build/windows-installer.nsi`, because the original Linux build environment did not have Wine. The normal native Windows workflow remains the recommended path. The fallback expects an unpacked Windows x64 application at `release-win/win-unpacked/` and a matching installer icon at `release-win/.icon-ico/icon.ico`. It installs per user and removes only installed files on uninstall.
 
 ## Test and validation results
+
+Version 1.0.1 adds 3 privacy-focused automated tests for a total of 64 passing tests and extends the Linux desktop smoke test to confirm consent gating, policy navigation, optional-storage opt-in and withdrawal.
 
 The initial v1.0.0 validation covered:
 
